@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -16,6 +17,9 @@ namespace Soenneker.Hangfire.BasicAuthentication;
 /// </summary>
 public sealed class HangfireBasicAuthMiddleware
 {
+    private static readonly Action<ILogger, string, Exception?> _logUnauthorized =
+        LoggerMessage.Define<string>(LogLevel.Warning, default, "{message}");
+
     private readonly RequestDelegate _next;
     private readonly ILogger<HangfireBasicAuthMiddleware> _logger;
     private readonly IBasicAuthValidator _basicAuthValidator;
@@ -90,7 +94,7 @@ public sealed class HangfireBasicAuthMiddleware
 
     private void LogAndSetUnauthorized(HttpContext context, string message)
     {
-        _logger.LogWarning("{message}", message);
+        _logUnauthorized(_logger, message, null);
         context.Response.Headers.WWWAuthenticate = "Basic"; // prompt
         context.SetUnauthorized();
     }
